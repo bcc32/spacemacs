@@ -21,6 +21,14 @@
 ;; along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 
+(defun spacemacs//ocaml-setup-backend ()
+  "Conditionally setup OCaml backend."
+  (cl-case ocaml-backend
+    (eglot
+     (eglot-ensure)
+     (ocaml-eglot-mode))
+    (merlin (merlin-mode))))
+
 (defun spacemacs//init-ocaml-opam ()
   (if (executable-find "opam")
         (let* ((share-dir-from-command (lambda (command)

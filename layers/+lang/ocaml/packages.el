@@ -29,10 +29,11 @@
     (flycheck-ocaml :toggle (configuration-layer/layer-used-p 'syntax-checking))
     ggtags
     imenu
-    merlin
+    (merlin :toggle (eq ocaml-backend 'merlin))
     (merlin-company :requires (company merlin))
-    merlin-eldoc
-    merlin-iedit
+    (merlin-eldoc :requires merlin)
+    (merlin-iedit :requires merlin)
+    (ocaml-eglot :toggle (eq ocaml-backend 'eglot))
     ocamlformat
     ocp-indent
     smartparens
@@ -91,9 +92,8 @@
     :init
     (add-to-list 'spacemacs-jump-handlers-tuareg-mode
                  'spacemacs/merlin-locate)
-    (add-hook 'tuareg-mode-hook 'merlin-mode)
 
-    (spacemacs/set-leader-keys-for-major-mode 'tuareg-mode
+    (spacemacs/set-leader-keys-for-minor-mode 'merlin-mode
       "cp" 'merlin-project-check
       "cv" 'merlin-goto-project-file
       "Ec" 'merlin-error-check
@@ -109,12 +109,7 @@
       "ht" 'merlin-type-enclosing
       "hT" 'merlin-type-expr
       "rc" 'merlin-construct
-      "rd" 'merlin-destruct)
-    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mc" "compile/check")
-    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mE" "errors")
-    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mg" "goto")
-    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mh" "help")
-    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mr" "refactor")))
+      "rd" 'merlin-destruct)))
 
 (defun ocaml/init-merlin-company ()
   (use-package merlin-company
@@ -138,6 +133,23 @@
   (use-package merlin-eldoc
     :defer t
     :hook (merlin-mode . merlin-eldoc-setup)))
+
+(defun ocaml/init-ocaml-eglot ()
+  (use-package ocaml-eglot
+    :hook (tuareg-mode . ocaml-eglot-mode)
+    :init
+    (spacemacs/set-leader-keys-for-minor-mode 'ocaml-eglot-mode
+      "En" 'ocaml-eglot-error-next
+      "EN" 'ocaml-eglot-error-prev
+      "gb" 'xref-go-back
+      "gG" 'xref-find-definitions-other-window
+      "gl" 'ocaml-eglot-find-identifier-definition
+      "gi" 'ocaml-eglot-find-declaration
+      "go" 'xref-find-references
+      "hh" 'ocaml-eglot-document
+      "ht" 'ocaml-eglot-type-enclosing
+      "rc" 'ocaml-eglot-construct
+      "rd" 'ocaml-eglot-destruct)))
 
 (defun ocaml/init-ocamlformat ()
   (use-package ocamlformat
@@ -175,7 +187,13 @@
       "cc" 'compile)
     ;; Make OCaml-generated files invisible to filename completion
     (dolist (ext '(".cmo" ".cmx" ".cma" ".cmxa" ".cmi" ".cmxs" ".cmt" ".cmti" ".annot"))
-      (add-to-list 'completion-ignored-extensions ext))))
+      (add-to-list 'completion-ignored-extensions ext))
+    (add-hook 'tuareg-mode-hook #'spacemacs//ocaml-setup-backend)
+    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mc" "compile/check")
+    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mE" "errors")
+    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mg" "goto")
+    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mh" "help")
+    (spacemacs/declare-prefix-for-mode 'tuareg-mode "mr" "refactor")))
 
 (defun ocaml/init-utop ()
   (use-package utop
