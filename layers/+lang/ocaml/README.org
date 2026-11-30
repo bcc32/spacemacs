@@ -9,6 +9,7 @@
   - [[#features][Features:]]
 - [[#install][Install]]
   - [[#layer][Layer]]
+  - [[#choosing-a-backend][Choosing a backend]]
   - [[#using-merlin-for-error-reporting][Using merlin for error reporting]]
   - [[#opam-packages][OPAM packages]]
   - [[#enabling-formatting-on-save][Enabling formatting on save]]
@@ -33,6 +34,15 @@ This is a very basic layer for editing ocaml files.
 To use this configuration layer, add it to your =~/.spacemacs=. You will need to
 add =ocaml= to the existing =dotspacemacs-configuration-layers= list in this
 file.
+
+** Choosing a backend
+To choose a default backend set the layer variable =ocaml-backend=:
+
+#+BEGIN_SRC elisp
+  (ocaml :variables ocaml-backend 'eglot)
+#+END_SRC
+
+Alternatively the =merlin= backend will be automatically chosen.
 
 ** Using merlin for error reporting
 By default [[https://github.com/flycheck/flycheck-ocaml][flycheck-ocaml]] is used for error reporting when the
